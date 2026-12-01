@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
-import { signToken, authMiddleware } from './auth';
+import { signToken, authMiddleware } from './auth.js';
 
 export function createAuthRouter(prisma: PrismaClient): Router {
   const router = Router();

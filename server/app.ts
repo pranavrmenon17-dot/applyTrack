@@ -1,11 +1,11 @@
 import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
-import { prisma } from './prisma';
-import { seedDatabase } from '../prisma/seed';
-import { authMiddleware, optionalAuth } from './auth';
-import { createAuthRouter } from './authRoutes';
-import { createNotificationRouter, pushNotification } from './notificationRoutes';
+import { prisma } from './prisma.js';
+import { seedDatabase } from '../prisma/seed.js';
+import { authMiddleware, optionalAuth } from './auth.js';
+import { createAuthRouter } from './authRoutes.js';
+import { createNotificationRouter, pushNotification } from './notificationRoutes.js';
 
 const app = express();
 

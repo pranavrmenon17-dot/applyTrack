@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { authMiddleware } from './auth';
+import { authMiddleware } from './auth.js';
 
 export function createNotificationRouter(prisma: PrismaClient): Router {
   const router = Router();

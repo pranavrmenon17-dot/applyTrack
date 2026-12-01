@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-import { SEED_STATE } from '../src/data/seedData';
+import { SEED_STATE } from '../src/data/seedData.js';
 
 export async function seedDatabase(prisma: PrismaClient, forceReset = false): Promise<void> {
   let skipApps = false;
