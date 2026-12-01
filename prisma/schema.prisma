@@ -1,0 +1,135 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      String   @default("info") // info | deadline | interview | stage
+  appId     String?  // optional link to an application
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+model ResumeVersion {
+  id           String                  @id @default(cuid())
+  name         String
+  targetFocus  String
+  updatedAt    String
+  highlights   String                  @default("")
+  fileName     String
+  applications InternshipApplication[]
+
+  @@map("resume_versions")
+}
+
+model OutreachTemplate {
+  id       String @id @default(cuid())
+  title    String
+  category String
+  subject  String
+  body     String
+
+  @@map("outreach_templates")
+}
+
+model InternshipApplication {
+  id              String           @id @default(cuid())
+  company         String
+  companyColor    String
+  role            String
+  stage           String           @default("saved")
+  season          String
+  location        String
+  workMode        String
+  compensation    String           @default("")
+  priority        String           @default("Medium")
+  jobUrl          String?
+  source          String
+  resumeVersionId String?
+  resumeVersion   ResumeVersion?   @relation(fields: [resumeVersionId], references: [id], onDelete: SetNull)
+  appliedDate     String?
+  deadline        String?
+  nextAction      String?
+  nextActionDate  String?
+  tags            String[]         @default([])
+  notes           String           @default("")
+  rounds          InterviewRound[]
+  checklist       ChecklistItem[]
+  contacts        ContactPerson[]
+  activities      ActivityEvent[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@map("internship_applications")
+}
+
+model InterviewRound {
+  id            String                @id @default(cuid())
+  title         String
+  date          String
+  status        String                @default("scheduled")
+  interviewer   String?
+  notes         String?
+  applicationId String
+  application   InternshipApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("interview_rounds")
+}
+
+model ChecklistItem {
+  id            String                @id @default(cuid())
+  label         String
+  done          Boolean               @default(false)
+  applicationId String
+  application   InternshipApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("checklist_items")
+}
+
+model ContactPerson {
+  id            String                @id @default(cuid())
+  name          String
+  role          String
+  email         String?
+  linkedin      String?
+  lastContacted String?
+  applicationId String
+  application   InternshipApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("contacts")
+}
+
+model ActivityEvent {
+  id            String                 @id @default(cuid())
+  applicationId String?
+  application   InternshipApplication? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  company       String
+  message       String
+  timestamp     DateTime               @default(now())
+
+  @@map("activity_events")
+}
